@@ -87,6 +87,32 @@ const router = createRouter({
 			meta: {
 				title: 'Аренда микроавтобусов'
 			}
+		},
+		{
+			path: '/excursion-types',
+			name: RouteNames.ExcursionTypes,
+			component: () => import('@/pages/excursionTypes'),
+			meta: {
+				title: 'Витрина главной — типы экскурсий'
+			}
+		},
+		{
+			path: '/excursion-types/create',
+			name: RouteNames.CreateExcursionType,
+			component: () => import('@/pages/createExcursionType'),
+			meta: {
+				title: 'Создать тип экскурсии',
+				backTo: RouteNames.ExcursionTypes
+			}
+		},
+		{
+			path: '/excursion-types/edit/:id',
+			name: RouteNames.EditExcursionType,
+			component: () => import('@/pages/editExcursionType'),
+			meta: {
+				title: 'Редактировать тип экскурсии',
+				backTo: RouteNames.ExcursionTypes
+			}
 		}
 	]
 });

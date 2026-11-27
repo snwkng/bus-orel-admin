@@ -76,6 +76,7 @@ onMounted(async () => {
 						required
 						width="w-full"
 						:list="typesList"
+						:allow-create="false"
 					/>
 					<BaseSelect
 						name="cities"

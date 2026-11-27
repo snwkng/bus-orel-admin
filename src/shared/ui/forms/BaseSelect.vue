@@ -16,11 +16,13 @@ export interface Props {
 	column?: boolean;
 	multiple?: boolean;
 	required?: boolean;
+	allowCreate?: boolean;
 	width?: 'w-sm' | 'w-md' | 'w-lg' | 'w-2xl' | 'w-3xl' | 'w-4xl' | 'w-full'
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	list: () => [],
+	allowCreate: true,
 	width: 'w-lg'
 });
 
@@ -123,7 +125,7 @@ const onSearchEnter = () => {
 	const highlighted = activeIndex.value >= 0 ? searchableList.value[activeIndex.value] : undefined;
 	if (highlighted) {
 		addToSelected(highlighted);
-	} else {
+	} else if (props.allowCreate) {
 		add();
 	}
 };
@@ -180,7 +182,7 @@ const onSearchEnter = () => {
 								/>
 							</div>
 							<button
-								v-if="!searchableList.length"
+								v-if="!searchableList.length && allowCreate"
 								type="button"
 								class="base-btn absolute right-0 top-0 z-10 mx-2 h-10.5 shadow-lg"
 								@click.stop="add"

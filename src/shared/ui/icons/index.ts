@@ -8,6 +8,8 @@ import DOCXIcon from './DOCXIcon.vue';
 import PDFIcon from './PDFIcon.vue';
 import DoubleArrowLeft from './DoubleArrowLeft.vue';
 import ArrowDown from './ArrowDown.vue';
+import HomeIcon from './HomeIcon.vue';
+import ContentIcon from './ContentIcon.vue';
 
 export {
 	SeaIcon,
@@ -19,5 +21,7 @@ export {
 	DOCXIcon,
 	PDFIcon,
 	DoubleArrowLeft,
-	ArrowDown
+	ArrowDown,
+	HomeIcon,
+	ContentIcon
 };

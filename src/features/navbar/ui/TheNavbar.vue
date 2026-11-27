@@ -1,16 +1,37 @@
 <script setup lang="ts">
-import { markRaw, ref } from 'vue';
+import { markRaw, ref, type Component } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
-import { SeaIcon, ExcursionIcon, BusIcon } from '@/shared/ui/icons';
+import {
+	SeaIcon,
+	ExcursionIcon,
+	BusIcon,
+	ContentIcon,
+	HomeIcon,
+	ArrowDown
+} from '@/shared/ui/icons';
 import { RouteNames } from '@/app/router/RouteNames.enum';
 import { useExpanded } from '@/shared/lib/useExpanded';
 import logoBlack from '@/app/assets/icons/logo_black.svg';
 
-const { isExpanded } = useExpanded()
+const { isExpanded, changeExpanded } = useExpanded();
 
 const route = useRoute();
 
-const routes = ref([
+interface NavChild {
+	name: RouteNames;
+	title: string;
+	iconComponent: Component;
+}
+
+interface NavGroup {
+	title: string;
+	iconComponent: Component;
+	children: NavChild[];
+}
+
+type NavItem = NavChild | NavGroup;
+
+const routes = ref<NavItem[]>([
 	{
 		name: RouteNames.Hotels,
 		title: 'Автобусом к морю',
@@ -25,9 +46,46 @@ const routes = ref([
 		name: RouteNames.BusRent,
 		title: 'Аренда автобусов',
 		iconComponent: markRaw(BusIcon)
+	},
+	{
+		title: 'Управление контентом',
+		iconComponent: markRaw(ContentIcon),
+		children: [
+			{
+				name: RouteNames.ExcursionTypes,
+				title: 'Главная',
+				iconComponent: markRaw(HomeIcon)
+			}
+		]
 	}
 ]);
 
+const isGroup = (item: NavItem): item is NavGroup => 'children' in item;
+
+const isGroupActive = (group: NavGroup) =>
+	group.children.some((child) => route.name === child.name);
+
+// группа с активным разделом открыта по умолчанию
+const openGroups = ref<string[]>(
+	routes.value
+		.filter(isGroup)
+		.filter(isGroupActive)
+		.map((group) => group.title)
+);
+
+const toggleGroup = (group: NavGroup) => {
+	// в свёрнутом сайдбаре подразделы не видны — сначала разворачиваем его
+	if (!isExpanded.value) {
+		changeExpanded(true);
+		if (!openGroups.value.includes(group.title)) {
+			openGroups.value = [...openGroups.value, group.title];
+		}
+		return;
+	}
+	openGroups.value = openGroups.value.includes(group.title)
+		? openGroups.value.filter((title) => title !== group.title)
+		: [...openGroups.value, group.title];
+};
 </script>
 <template>
 	<aside
@@ -53,30 +111,87 @@ const routes = ref([
 					{ 'px-2': !isExpanded }
 				]"
 			>
-				<RouterLink
-					v-for="value in routes"
-					:key="value.name"
-					:class="[
-						'link w-full',
-						{ 'link-active': route.name === value.name },
-						{ 'justify-center px-1!': !isExpanded }
-					]"
-					:to="{ name: value.name }"
-					:title="value.title"
-				>
-					<component
-						:is="value.iconComponent"
-						:fill="'currentColor'"
-						:width="22"
-						:height="22"
-						class="shrink-0"
-					/>
-					<span
-						class="text-nowrap transition-all"
-						:class="{ hidden: !isExpanded }"
-						>{{ value.title }}</span
+				<template v-for="value in routes" :key="value.title">
+					<button
+						v-if="isGroup(value)"
+						type="button"
+						:class="[
+							'link w-full cursor-pointer',
+							{ 'link-active': isGroupActive(value) },
+							{ 'justify-center px-1!': !isExpanded }
+						]"
+						:title="value.title"
+						@click="toggleGroup(value)"
 					>
-				</RouterLink>
+						<component
+							:is="value.iconComponent"
+							:fill="'currentColor'"
+							:width="22"
+							:height="22"
+							class="shrink-0"
+						/>
+						<span
+							class="text-nowrap transition-all"
+							:class="{ hidden: !isExpanded }"
+							>{{ value.title }}</span
+						>
+						<ArrowDown
+							v-if="isExpanded"
+							:fill="'currentColor'"
+							:width="16"
+							:height="16"
+							class="ml-auto shrink-0 transition-transform"
+							:class="{ 'rotate-180': openGroups.includes(value.title) }"
+						/>
+					</button>
+					<RouterLink
+						v-else
+						:class="[
+							'link w-full',
+							{ 'link-active': route.name === value.name },
+							{ 'justify-center px-1!': !isExpanded }
+						]"
+						:to="{ name: value.name }"
+						:title="value.title"
+					>
+						<component
+							:is="value.iconComponent"
+							:fill="'currentColor'"
+							:width="22"
+							:height="22"
+							class="shrink-0"
+						/>
+						<span
+							class="text-nowrap transition-all"
+							:class="{ hidden: !isExpanded }"
+							>{{ value.title }}</span
+						>
+					</RouterLink>
+					<div
+						v-if="isGroup(value) && isExpanded && openGroups.includes(value.title)"
+						class="flex flex-col gap-1 pl-3"
+					>
+						<RouterLink
+							v-for="child in value.children"
+							:key="child.name"
+							:class="[
+								'link w-full',
+								{ 'link-active': route.name === child.name }
+							]"
+							:to="{ name: child.name }"
+							:title="child.title"
+						>
+							<component
+								:is="child.iconComponent"
+								:fill="'currentColor'"
+								:width="18"
+								:height="18"
+								class="shrink-0"
+							/>
+							<span class="text-nowrap transition-all">{{ child.title }}</span>
+						</RouterLink>
+					</div>
+				</template>
 			</nav>
 		</div>
 	</aside>
