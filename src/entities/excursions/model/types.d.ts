@@ -1,7 +1,7 @@
 interface IExcursion {
 	_id: string;
 	name: string;
-	type: string
+	type: string;
 	description: string[];
 	images: string[];
 	duration: number;
@@ -12,7 +12,7 @@ interface IExcursion {
 	hotelName: string;
 	hotelLink?: string | undefined;
 	thePriceIncludes: string[];
-	additionallyPaid: string[]
+	additionallyPaid: string[];
 }
 
 export type CreateExcursionDto = Omit<IExcursion, '_id'>;

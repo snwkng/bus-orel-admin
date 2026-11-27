@@ -7,12 +7,16 @@ export const hotelsApi = {
 	getHotels: async (
 		params?: Record<string, string | number | boolean>
 	): Promise<ApiResponse<EditHotelDto[]>> => {
-		const response = await api.get<EditHotelDto[]>('/api/admin/hotels', { params });
+		const response = await api.get<EditHotelDto[]>('/api/admin/hotels', {
+			params
+		});
 		return response;
 	},
 
 	getCitiesList: async (): Promise<SelectItem[]> => {
-		const response = await api.get<SelectItem[]>('/api/admin/hotels/cities-list');
+		const response = await api.get<SelectItem[]>(
+			'/api/admin/hotels/cities-list'
+		);
 		return response?.data;
 	},
 
@@ -36,8 +40,14 @@ export const hotelsApi = {
 		await api.delete('/api/admin/hotels/' + id);
 	},
 
-	togglePublishHotel: async (id: string, published: boolean): Promise<EditHotelDto> => {
-		const res = await api.patch<EditHotelDto>(`/api/admin/hotels/published/${id}`, { published });
+	togglePublishHotel: async (
+		id: string,
+		published: boolean
+	): Promise<EditHotelDto> => {
+		const res = await api.patch<EditHotelDto>(
+			`/api/admin/hotels/published/${id}`,
+			{ published }
+		);
 		return res?.data;
 	}
 };

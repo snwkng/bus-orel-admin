@@ -11,7 +11,9 @@ export const useHotelStore = defineStore('useHotelStore', {
 		citiesList: [] as SelectItem[]
 	}),
 	actions: {
-		async getHotels(params?: Record<string, string | number | boolean>): Promise<void> {
+		async getHotels(
+			params?: Record<string, string | number | boolean>
+		): Promise<void> {
 			const response = await hotelsApi.getHotels(params);
 			this.hotels = response?.data;
 			this.pagination = response?.meta?.pagination ?? null;

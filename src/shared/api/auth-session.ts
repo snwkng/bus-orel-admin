@@ -31,7 +31,10 @@ export function getAuthState(): AuthState | null {
 	}
 }
 
-export function saveAuthTokens(accessToken: string, refreshToken?: string): void {
+export function saveAuthTokens(
+	accessToken: string,
+	refreshToken?: string
+): void {
 	const prev = getAuthState();
 	const state: AuthState = {
 		accessToken,

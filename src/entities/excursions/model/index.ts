@@ -5,22 +5,27 @@ import type { IPagination } from '@/shared/config/interfaces/pagination.interfac
 import type { SelectItem } from '@/shared/api/types';
 
 export const useExcursionStore = defineStore('useExcursionStore', {
-	state: () => <{
-		excursions: EditExcursionDto[]
-		pagination: null | IPagination
-		citiesList: SelectItem[]
-		typesList: SelectItem[]
-	}>({
-		excursions: [],
-		pagination: null,
-		citiesList: [],
-		typesList: []
-	}),
+	state: () =>
+		<
+			{
+				excursions: EditExcursionDto[];
+				pagination: null | IPagination;
+				citiesList: SelectItem[];
+				typesList: SelectItem[];
+			}
+		>{
+			excursions: [],
+			pagination: null,
+			citiesList: [],
+			typesList: []
+		},
 	actions: {
-		async getExcursions(params?: Record<string, string | number | boolean>): Promise<void> {
-			const response = await excursionsApi.getExcursions(params)
-			this.excursions = response?.data
-			this.pagination = response?.meta?.pagination ?? null
+		async getExcursions(
+			params?: Record<string, string | number | boolean>
+		): Promise<void> {
+			const response = await excursionsApi.getExcursions(params);
+			this.excursions = response?.data;
+			this.pagination = response?.meta?.pagination ?? null;
 		},
 
 		async getExcursion(id: string) {
@@ -31,7 +36,9 @@ export const useExcursionStore = defineStore('useExcursionStore', {
 			return await excursionsApi.createExcursion(excursion);
 		},
 
-		async editExcursion(excursion: EditExcursionDto): Promise<EditExcursionDto> {
+		async editExcursion(
+			excursion: EditExcursionDto
+		): Promise<EditExcursionDto> {
 			return await excursionsApi.editExcursion(excursion);
 		},
 

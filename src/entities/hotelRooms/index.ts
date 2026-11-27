@@ -1,1 +1,1 @@
-export { default } from './ui/HotelRooms.vue'
+export { default } from './ui/HotelRooms.vue';

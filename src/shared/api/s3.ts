@@ -11,6 +11,8 @@ export const getFile = async (fileName: string): Promise<File> => {
 };
 
 export const deleteFile = async (fileName: string): Promise<boolean> => {
-	const res = await api.delete<boolean>(`/api/admin/s3/delete?uuid=${fileName}`);
+	const res = await api.delete<boolean>(
+		`/api/admin/s3/delete?uuid=${fileName}`
+	);
 	return res.data;
 };

@@ -1,13 +1,13 @@
 export const debounce = <A extends unknown[]>(
-  func: (...args: A) => void,
-  delayMs: number = 1000
+	func: (...args: A) => void,
+	delayMs: number = 1000
 ) => {
-  let timeout: ReturnType<typeof setTimeout>;
+	let timeout: ReturnType<typeof setTimeout>;
 
-  return (...args: A) => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      func(...args);
-    }, delayMs);
-  };
+	return (...args: A) => {
+		clearTimeout(timeout);
+		timeout = setTimeout(() => {
+			func(...args);
+		}, delayMs);
+	};
 };

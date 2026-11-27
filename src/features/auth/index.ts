@@ -1,1 +1,1 @@
-export { default } from './ui/TheLogin.vue'
+export { default } from './ui/TheLogin.vue';

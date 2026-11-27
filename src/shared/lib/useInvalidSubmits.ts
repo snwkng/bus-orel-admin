@@ -5,4 +5,4 @@ export async function onInvalidSubmit(errors: GenericObject) {
 	if (keys?.length) {
 		document.getElementById(keys[0])?.scrollIntoView({ behavior: 'smooth' });
 	}
-};
+}

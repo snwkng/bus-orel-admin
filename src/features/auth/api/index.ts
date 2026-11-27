@@ -13,9 +13,15 @@ export interface AuthResponse {
  * @param password пароль
  * @returns access_token
  */
-export const login = async (username: string, password: string): Promise<string> => {
+export const login = async (
+	username: string,
+	password: string
+): Promise<string> => {
 	try {
-		const res = await api.post<AuthResponse>('/api/auth/login', { username, password });
+		const res = await api.post<AuthResponse>('/api/auth/login', {
+			username,
+			password
+		});
 		if (!res.data?.access_token) {
 			throw new Error('Access token not found in response');
 		}
