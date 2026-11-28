@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import { storeToRefs } from 'pinia';
-import { GripVertical } from '@lucide/vue';
+import {
+	Check,
+	ChevronDown,
+	ChevronUp,
+	GripVertical,
+	LoaderCircle
+} from '@lucide/vue';
+import { useTimeoutFn } from '@vueuse/core';
+import { moveArrayElement, useSortable } from '@vueuse/integrations/useSortable';
 import { useExcursionTypesStore } from '../model';
 import type { IExcursionType } from '../model/types';
 import ToggleSwitch from '@/shared/ui/ToggleSwitch.vue';
-import { ArrowDown } from '@/shared/ui/icons';
 import { useToast } from '@/shared/lib/useToasts';
 
 const store = useExcursionTypesStore();
@@ -13,6 +20,11 @@ const { excursionTypes } = storeToRefs(store);
 const { show } = useToast();
 
 const loading = ref(true);
+const saving = ref(false);
+const showSaved = ref(false);
+const savedTimer = useTimeoutFn(() => {
+	showSaved.value = false;
+}, 2000);
 
 const loadTypes = async () => {
 	// типов немного — забираем все одной страницей
@@ -43,15 +55,22 @@ const applyOrder = async () => {
 		}
 	});
 	if (!changed.length) return;
+	saving.value = true;
+	showSaved.value = false;
+	savedTimer.stop();
 	try {
 		await Promise.all(
 			changed.map((type) =>
 				store.editExcursionType({ _id: type._id, homeOrder: type.homeOrder })
 			)
 		);
+		showSaved.value = true;
+		savedTimer.start();
 	} catch {
 		show('Не удалось сохранить порядок', 'error');
 		await loadTypes();
+	} finally {
+		saving.value = false;
 	}
 };
 
@@ -64,27 +83,46 @@ const move = async (index: number, direction: -1 | 1) => {
 	await applyOrder();
 };
 
-const dragIndex = ref<number | null>(null);
+const listRef = useTemplateRef('list');
 
-const onDrop = async (index: number) => {
-	if (dragIndex.value === null || dragIndex.value === index) return;
-	const arr = [...excursionTypes.value];
-	const [moved] = arr.splice(dragIndex.value, 1);
-	arr.splice(index, 0, moved);
-	excursionTypes.value = arr;
-	dragIndex.value = null;
-	await applyOrder();
-};
+useSortable(listRef, excursionTypes, {
+	animation: 200,
+	ghostClass: 'opacity-40',
+	filter: 'button',
+	preventOnFilter: false,
+	watchElement: true,
+	onUpdate: async (e) => {
+		if (e.oldIndex === undefined || e.newIndex === undefined) return;
+		moveArrayElement(excursionTypes, e.oldIndex, e.newIndex, e);
+		await nextTick();
+		await applyOrder();
+	}
+});
 </script>
 <template>
 	<div
 		class="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-white shadow-card"
 	>
-		<div class="h-full w-full overflow-auto">
-			<div
-				v-if="loading"
-				class="px-4 py-12 text-center text-sm text-slate-400"
+		<div
+			class="flex h-9 items-center justify-end border-b border-slate-100 px-4"
+		>
+			<span
+				v-if="saving"
+				class="flex items-center gap-x-1.5 text-xs text-slate-400"
 			>
+				<LoaderCircle :size="14" class="animate-spin" />
+				Сохранение порядка…
+			</span>
+			<span
+				v-else-if="showSaved"
+				class="flex items-center gap-x-1.5 text-xs text-emerald-600"
+			>
+				<Check :size="14" />
+				Порядок сохранён
+			</span>
+		</div>
+		<div class="h-full w-full overflow-auto">
+			<div v-if="loading" class="px-4 py-12 text-center text-sm text-slate-400">
 				Загрузка…
 			</div>
 			<div
@@ -94,60 +132,55 @@ const onDrop = async (index: number) => {
 				Типы экскурсий не созданы. Сначала добавьте их в разделе «Справочники →
 				Типы экскурсий».
 			</div>
-			<div
-				v-for="(type, index) in excursionTypes"
-				:key="type._id"
-				class="flex items-center gap-x-3 border-b border-slate-100 px-4 py-3 transition-colors hover:bg-slate-50"
-				@dragover.prevent
-				@drop="onDrop(index)"
-			>
-				<button
-					type="button"
-					class="cursor-grab text-slate-300 transition-colors hover:text-slate-500 active:cursor-grabbing"
-					title="Перетащите, чтобы изменить порядок"
-					draggable="true"
-					@dragstart="dragIndex = index"
+			<div v-else ref="list">
+				<div
+					v-for="(type, index) in excursionTypes"
+					:key="type._id"
+					class="group flex cursor-grab items-center gap-x-3 border-b border-slate-100 px-4 py-3 transition-colors select-none hover:bg-slate-50 active:cursor-grabbing"
 				>
-					<GripVertical :size="18" />
-				</button>
-				<span class="min-w-0 flex-1 truncate font-medium text-slate-900">
-					{{ type.name }}
-					<span
-						v-if="!type.active"
-						class="ml-2 rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500"
-						>неактивен</span
-					>
-				</span>
-				<div class="flex items-center gap-x-1">
-					<button
-						type="button"
-						class="cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-deep-teal disabled:pointer-events-none disabled:opacity-30"
-						title="Выше"
-						:disabled="index === 0"
-						@click="move(index, -1)"
-					>
-						<ArrowDown fill="currentColor" :width="18" :height="18" class="rotate-180" />
-					</button>
-					<button
-						type="button"
-						class="cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-deep-teal disabled:pointer-events-none disabled:opacity-30"
-						title="Ниже"
-						:disabled="index === excursionTypes.length - 1"
-						@click="move(index, 1)"
-					>
-						<ArrowDown fill="currentColor" :width="18" :height="18" />
-					</button>
+					<GripVertical
+						:size="18"
+						class="shrink-0 text-slate-300 transition-colors group-hover:text-slate-400"
+					/>
+					<span class="min-w-0 flex-1 truncate font-medium text-slate-900">
+						{{ type.name }}
+						<span
+							v-if="!type.active"
+							class="ml-2 rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500"
+							>неактивен</span
+						>
+					</span>
+					<div class="flex items-center gap-x-1">
+						<button
+							type="button"
+							class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-deep-teal disabled:pointer-events-none disabled:opacity-30"
+							title="Выше"
+							:disabled="index === 0"
+							@click="move(index, -1)"
+						>
+							<ChevronUp :size="22" />
+						</button>
+						<button
+							type="button"
+							class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-deep-teal disabled:pointer-events-none disabled:opacity-30"
+							title="Ниже"
+							:disabled="index === excursionTypes.length - 1"
+							@click="move(index, 1)"
+						>
+							<ChevronDown :size="22" />
+						</button>
+					</div>
+					<ToggleSwitch
+						:model-value="type.showOnHome"
+						:disabled="!type.active"
+						:title="
+							type.active
+								? 'Показывать на главной'
+								: 'Неактивный тип не показывается на сайте'
+						"
+						@update:model-value="(v) => toggleShowOnHome(type, v)"
+					/>
 				</div>
-				<ToggleSwitch
-					:model-value="type.showOnHome"
-					:disabled="!type.active"
-					:title="
-						type.active
-							? 'Показывать на главной'
-							: 'Неактивный тип не показывается на сайте'
-					"
-					@update:model-value="(v) => toggleShowOnHome(type, v)"
-				/>
 			</div>
 		</div>
 	</div>

@@ -1,8 +1,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { type InferType, ObjectSchema, type AnyObject } from 'yup';
+import { useDebounceFn } from '@vueuse/core';
 import { StorageKey } from '@/shared/config/storage-keys';
-import { debounce } from './useDebounces';
 
 // T extends ObjectSchema<any> позволяет передать любую схему объекта Yup
 export function useQueryFilters<T extends ObjectSchema<AnyObject>>(schema: T) {
@@ -23,7 +23,7 @@ export function useQueryFilters<T extends ObjectSchema<AnyObject>>(schema: T) {
 		}
 	});
 
-	const debouncedNavigate = debounce(
+	const debouncedNavigate = useDebounceFn(
 		(query: LocationQueryRaw, replace: boolean) => {
 			router[replace ? 'replace' : 'push']({ query });
 		},

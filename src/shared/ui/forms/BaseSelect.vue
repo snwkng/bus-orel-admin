@@ -5,6 +5,7 @@ defineOptions({
 
 import { computed, nextTick, ref, toRef, useTemplateRef } from 'vue';
 
+import { onClickOutside } from '@vueuse/core';
 import { ChevronDown } from '@lucide/vue';
 import { useField } from 'vee-validate';
 import type { SelectItem } from '@/shared/api/types';
@@ -33,6 +34,7 @@ const { value, errorMessage, meta, handleChange, validate } = useField<string | 
 );
 
 const searchSelectRef = useTemplateRef('searchSelect')
+const rootRef = useTemplateRef('root')
 
 const showSelect = ref(false);
 const inputValue = ref('');
@@ -130,6 +132,10 @@ const onSearchEnter = () => {
 	}
 };
 
+onClickOutside(rootRef, () => {
+	close();
+});
+
 </script>
 <template>
 	<div>
@@ -139,7 +145,7 @@ const onSearchEnter = () => {
 				<span class="text-red-600" v-if="required">*</span>
 			</label>
 			<div
-				v-click-away="close"
+				ref="root"
 				:id="name"
 				class="relative flex cursor-pointer items-center justify-between border rounded-md border-gray-300 bg-white shadow-sm focus:border-deep-teal focus:ring focus:ring-deep-teal/20 transition-all"
 				:class="[

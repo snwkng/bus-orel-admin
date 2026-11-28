@@ -1,13 +1,11 @@
-import { ref, readonly } from 'vue';
+import { readonly } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
 
-const isExpanded = ref<boolean>(
-	localStorage.getItem('isExpanded') === 'true' || false
-);
+const isExpanded = useLocalStorage('isExpanded', false);
 
 export const useExpanded = () => {
 	const changeExpanded = (val: boolean) => {
 		isExpanded.value = val;
-		localStorage.setItem('isExpanded', val.toString());
 	};
 
 	return {
