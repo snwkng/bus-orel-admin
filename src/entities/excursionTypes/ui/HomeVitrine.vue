@@ -11,9 +11,10 @@ import {
 import { useTimeoutFn } from '@vueuse/core';
 import { moveArrayElement, useSortable } from '@vueuse/integrations/useSortable';
 import { useExcursionTypesStore } from '../model';
-import type { IExcursionType } from '../model/types';
+import type { IAdminExcursionType } from '../model/types';
 import ToggleSwitch from '@/shared/ui/ToggleSwitch.vue';
 import { useToast } from '@/shared/lib/useToasts';
+import { pluralize } from '@/shared/lib/pluralize';
 
 const store = useExcursionTypesStore();
 const { excursionTypes } = storeToRefs(store);
@@ -34,7 +35,10 @@ const loadTypes = async () => {
 
 onMounted(loadTypes);
 
-const toggleShowOnHome = async (item: IExcursionType, value: boolean) => {
+const toggleShowOnHome = async (
+	item: IAdminExcursionType,
+	value: boolean
+) => {
 	const prev = item.showOnHome;
 	item.showOnHome = value;
 	try {
@@ -45,25 +49,22 @@ const toggleShowOnHome = async (item: IExcursionType, value: boolean) => {
 	}
 };
 
-// после перестановки homeOrder переназначается по позиции строки
+// порядок сохраняется одним запросом: homeOrder = позиция строки
 const applyOrder = async () => {
-	const changed: IExcursionType[] = [];
-	excursionTypes.value.forEach((type, index) => {
-		if (type.homeOrder !== index) {
-			type.homeOrder = index;
-			changed.push(type);
-		}
-	});
-	if (!changed.length) return;
+	const isChanged = excursionTypes.value.some(
+		(type, index) => type.homeOrder !== index
+	);
+	if (!isChanged) return;
 	saving.value = true;
 	showSaved.value = false;
 	savedTimer.stop();
 	try {
-		await Promise.all(
-			changed.map((type) =>
-				store.editExcursionType({ _id: type._id, homeOrder: type.homeOrder })
-			)
+		await store.reorderExcursionTypes(
+			excursionTypes.value.map((type) => type._id)
 		);
+		excursionTypes.value.forEach((type, index) => {
+			type.homeOrder = index;
+		});
 		showSaved.value = true;
 		savedTimer.start();
 	} catch {
@@ -74,12 +75,35 @@ const applyOrder = async () => {
 	}
 };
 
+// плавная перестановка строк по клику на стрелки (View Transitions API);
+// колбэк startViewTransition отложенный — ждём updateCallbackDone до сохранения
+const withViewTransition = async (update: () => void): Promise<void> => {
+	const startViewTransition = (
+		document as Document & {
+			startViewTransition?: (callback: () => Promise<void>) => {
+				updateCallbackDone: Promise<void>;
+			};
+		}
+	).startViewTransition;
+	if (!startViewTransition) {
+		update();
+		return;
+	}
+	const transition = startViewTransition.call(document, async () => {
+		update();
+		await nextTick();
+	});
+	await transition.updateCallbackDone;
+};
+
 const move = async (index: number, direction: -1 | 1) => {
 	const target = index + direction;
 	if (target < 0 || target >= excursionTypes.value.length) return;
-	const arr = [...excursionTypes.value];
-	[arr[index], arr[target]] = [arr[target], arr[index]];
-	excursionTypes.value = arr;
+	await withViewTransition(() => {
+		const arr = [...excursionTypes.value];
+		[arr[index], arr[target]] = [arr[target], arr[index]];
+		excursionTypes.value = arr;
+	});
 	await applyOrder();
 };
 
@@ -136,6 +160,7 @@ useSortable(listRef, excursionTypes, {
 				<div
 					v-for="(type, index) in excursionTypes"
 					:key="type._id"
+					:style="{ viewTransitionName: `vitrine-${type._id}` }"
 					class="group flex cursor-grab items-center gap-x-3 border-b border-slate-100 px-4 py-3 transition-colors select-none hover:bg-slate-50 active:cursor-grabbing"
 				>
 					<GripVertical
@@ -148,6 +173,33 @@ useSortable(listRef, excursionTypes, {
 							v-if="!type.active"
 							class="ml-2 rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500"
 							>неактивен</span
+						>
+					</span>
+					<span
+						v-if="
+							type.showOnHome && type.active && !type.upcomingExcursionsCount
+						"
+						class="shrink-0 rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-700"
+						title="Тип включён для главной, но на сайте не показывается: нет экскурсий с будущими датами"
+						>не выводится</span
+					>
+					<span class="shrink-0 text-xs whitespace-nowrap text-slate-400">
+						{{ type.excursionsCount }}
+						{{
+							pluralize(type.excursionsCount, [
+								'экскурсия',
+								'экскурсии',
+								'экскурсий'
+							])
+						}}<template v-if="type.excursionsCount > 0">
+							· {{ type.upcomingExcursionsCount }}
+							{{
+								pluralize(type.upcomingExcursionsCount, [
+									'актуальная',
+									'актуальные',
+									'актуальных'
+								])
+							}}</template
 						>
 					</span>
 					<div class="flex items-center gap-x-1">

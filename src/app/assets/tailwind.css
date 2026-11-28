@@ -158,3 +158,13 @@
 		background-color: transparent;
 	}
 }
+
+/*
+  View Transitions (витрина главной, перестановка стрелками):
+  корневой снимок страницы не анимируем — двигаются только строки
+  со своим view-transition-name
+*/
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}

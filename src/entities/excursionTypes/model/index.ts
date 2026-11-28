@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import type {
 	IExcursionType,
+	IAdminExcursionType,
 	CreateExcursionTypeDto,
 	EditExcursionTypeDto
 } from './types';
@@ -9,7 +10,10 @@ import type { IPagination } from '@/shared/config/interfaces/pagination.interfac
 
 export const useExcursionTypesStore = defineStore('useExcursionTypesStore', {
 	state: () =>
-		<{ excursionTypes: IExcursionType[]; pagination: null | IPagination }>{
+		<{
+			excursionTypes: IAdminExcursionType[];
+			pagination: null | IPagination;
+		}>{
 			excursionTypes: [],
 			pagination: null
 		},
@@ -40,6 +44,10 @@ export const useExcursionTypesStore = defineStore('useExcursionTypesStore', {
 
 		async deleteExcursionType(id: string): Promise<void> {
 			await excursionTypesApi.deleteExcursionType(id);
+		},
+
+		async reorderExcursionTypes(ids: string[]): Promise<void> {
+			await excursionTypesApi.reorderExcursionTypes(ids);
 		}
 	}
 });

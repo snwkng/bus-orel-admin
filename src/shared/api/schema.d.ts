@@ -195,6 +195,23 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/admin/excursion-types/order': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Reorder excursion types (homeOrder каждого типа = его индекс в массиве ids) */
+		put: operations['ExcursionTypesAdminController_reorder'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/admin/excursion-types/{id}': {
 		parameters: {
 			query?: never;
@@ -980,6 +997,72 @@ export interface components {
 			 * @example true
 			 */
 			active?: boolean;
+		};
+		AdminExcursionTypeDto: {
+			/**
+			 * @description ID документа
+			 * @example 665f1b2c8f4b2a0012abcd34
+			 */
+			_id: string;
+			/**
+			 * Format: date-time
+			 * @description Дата создания
+			 * @example 2026-10-30T12:00:00.000Z
+			 */
+			createdAt: string;
+			/**
+			 * Format: date-time
+			 * @description Дата последнего обновления
+			 * @example 2026-10-30T12:00:00.000Z
+			 */
+			updatedAt: string;
+			/**
+			 * @description Название типа экскурсии
+			 * @example Новогодняя
+			 */
+			name: string;
+			/**
+			 * @description Показывать карусель этого типа на главной странице
+			 * @example true
+			 */
+			showOnHome: boolean;
+			/**
+			 * @description Порядок вывода на главной странице (по возрастанию)
+			 * @example 1
+			 */
+			homeOrder: number;
+			/**
+			 * @description Тип активен (доступен для выбора и публичных фильтров)
+			 * @example true
+			 */
+			active: boolean;
+			/**
+			 * @description Сколько всего экскурсий привязано к типу
+			 * @example 5
+			 */
+			excursionsCount: number;
+			/**
+			 * @description Сколько экскурсий типа имеет будущие даты начала
+			 * @example 2
+			 */
+			upcomingExcursionsCount: number;
+		};
+		ReorderResultDto: {
+			/**
+			 * @description Количество типов, у которых изменился homeOrder
+			 * @example 7
+			 */
+			modifiedCount: number;
+		};
+		ReorderExcursionTypesDto: {
+			/**
+			 * @description Id типов в новом порядке: homeOrder каждого типа становится равен его индексу в массиве
+			 * @example [
+			 *       "665f1f77bcf86cd799439011",
+			 *       "665f1f77bcf86cd799439012"
+			 *     ]
+			 */
+			ids: string[];
 		};
 		UpdateExcursionTypeDto: {
 			/**
@@ -2559,7 +2642,7 @@ export interface operations {
 					'application/json': {
 						/** @example true */
 						success: boolean;
-						data: components['schemas']['ExcursionType'][];
+						data: components['schemas']['AdminExcursionTypeDto'][];
 						meta: {
 							/**
 							 * Format: date-time
@@ -2644,6 +2727,80 @@ export interface operations {
 							/** @example /api/hotels?page=1 */
 							path: string;
 							/** @example 201 */
+							statusCode: number;
+						};
+					};
+				};
+			};
+			/** @description Ошибка валидации или некорректные параметры запроса */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorResponseDto'];
+				};
+			};
+			/** @description Не авторизован: отсутствует или недействителен JWT-токен */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorResponseDto'];
+				};
+			};
+			/** @description Превышен лимит запросов (100 req/мин, на /api/auth/login и /api/auth/refresh — 5 req/мин) */
+			429: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorResponseDto'];
+				};
+			};
+			/** @description Внутренняя ошибка сервера */
+			500: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorResponseDto'];
+				};
+			};
+		};
+	};
+	ExcursionTypesAdminController_reorder: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ReorderExcursionTypesDto'];
+			};
+		};
+		responses: {
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						/** @example true */
+						success: boolean;
+						data: components['schemas']['ReorderResultDto'];
+						meta: {
+							/**
+							 * Format: date-time
+							 * @example 2026-10-30T12:00:00.000Z
+							 */
+							timestamp: string;
+							/** @example /api/hotels?page=1 */
+							path: string;
+							/** @example 200 */
 							statusCode: number;
 						};
 					};

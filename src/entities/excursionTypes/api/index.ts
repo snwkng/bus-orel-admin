@@ -1,6 +1,7 @@
 import { api } from '@/shared/api/api';
 import type {
 	IExcursionType,
+	IAdminExcursionType,
 	CreateExcursionTypeDto,
 	EditExcursionTypeDto
 } from '../model/types';
@@ -10,10 +11,13 @@ import { omitMetaFields } from '@/shared/lib/omitMetaFields';
 export const excursionTypesApi = {
 	getExcursionTypes: async (
 		params?: Record<string, string | number | boolean>
-	): Promise<ApiResponse<IExcursionType[]>> => {
-		return await api.get<IExcursionType[]>('/api/admin/excursion-types', {
-			params
-		});
+	): Promise<ApiResponse<IAdminExcursionType[]>> => {
+		return await api.get<IAdminExcursionType[]>(
+			'/api/admin/excursion-types',
+			{
+				params
+			}
+		);
 	},
 
 	getExcursionType: async (id: string): Promise<IExcursionType> => {
@@ -43,5 +47,9 @@ export const excursionTypesApi = {
 
 	deleteExcursionType: async (id: string): Promise<void> => {
 		await api.delete('/api/admin/excursion-types/' + id);
+	},
+
+	reorderExcursionTypes: async (ids: string[]): Promise<void> => {
+		await api.put('/api/admin/excursion-types/order', { ids });
 	}
 };
