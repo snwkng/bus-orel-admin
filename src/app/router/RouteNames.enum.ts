@@ -10,5 +10,6 @@ export enum RouteNames {
 	BusRent = 'bus-rent',
 	ExcursionTypes = 'excursion-types',
 	CreateExcursionType = 'create-excursion-type',
-	EditExcursionType = 'edit-excursion-type'
+	EditExcursionType = 'edit-excursion-type',
+	ContentHome = 'content-home'
 }

@@ -50,19 +50,6 @@ onMounted(async () => {
 						required
 						width="w-full"
 					/>
-					<div class="grid gap-4 sm:grid-cols-2">
-						<BaseInput
-							name="homeOrder"
-							type="number"
-							label="Порядок на главной странице"
-							column
-							width="w-full"
-						/>
-					</div>
-					<BaseCheckbox
-						name="showOnHome"
-						label="Показывать на главной странице"
-					/>
 					<BaseCheckbox
 						name="active"
 						label="Тип активен (доступен для выбора и публичных фильтров)"

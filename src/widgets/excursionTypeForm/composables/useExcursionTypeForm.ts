@@ -13,13 +13,6 @@ const schema = yup.object({
 		.required('Укажите название типа')
 		.defined()
 		.typeError('Поле должно быть текстовым'),
-	homeOrder: yup
-		.number()
-		.min(0, 'Порядок не может быть отрицательным')
-		.defined()
-		.transform((value, originalValue) => (originalValue === '' ? 0 : +value))
-		.typeError('Поле должно быть числом'),
-	showOnHome: yup.boolean().defined(),
 	active: yup.boolean().defined()
 });
 
@@ -31,8 +24,6 @@ export function useExcursionTypeForm(typeId?: string) {
 			validationSchema: schema,
 			initialValues: {
 				name: '',
-				homeOrder: 0,
-				showOnHome: false,
 				active: true
 			},
 			validateOnMount: false

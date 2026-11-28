@@ -10,6 +10,7 @@ import DoubleArrowLeft from './DoubleArrowLeft.vue';
 import ArrowDown from './ArrowDown.vue';
 import HomeIcon from './HomeIcon.vue';
 import ContentIcon from './ContentIcon.vue';
+import DictionaryIcon from './DictionaryIcon.vue';
 
 export {
 	SeaIcon,
@@ -23,5 +24,6 @@ export {
 	DoubleArrowLeft,
 	ArrowDown,
 	HomeIcon,
-	ContentIcon
+	ContentIcon,
+	DictionaryIcon
 };

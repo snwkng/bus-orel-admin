@@ -41,10 +41,8 @@ const tableDataConfig = shallowRef<ITableConfig<IExcursionType>[]>([
 	{
 		label: 'Название',
 		propertyName: 'name',
-		cellWidth: '240px'
+		cellWidth: 'minmax(200px, 1fr)'
 	},
-	{ label: 'На главной', propertyName: 'showOnHome', cellWidth: '130px' },
-	{ label: 'Порядок на главной', propertyName: 'homeOrder', cellWidth: '170px' },
 	{ label: 'Активен', propertyName: 'active', cellWidth: '110px' }
 ] as const);
 
@@ -93,18 +91,6 @@ const confirmDeleteExcursionType = async () => {
 		>
 			<template #cell(name)="{ value }">
 				<span class="font-medium text-slate-900">{{ value }}</span>
-			</template>
-			<template #cell(showOnHome)="{ value }">
-				<span
-					class="rounded-lg px-2 py-1 text-xs font-semibold"
-					:class="
-						value
-							? 'bg-deep-teal/10 text-deep-teal'
-							: 'bg-slate-100 text-slate-500'
-					"
-				>
-					{{ value ? 'Да' : 'Нет' }}
-				</span>
 			</template>
 			<template #cell(active)="{ value }">
 				<span

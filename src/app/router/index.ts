@@ -93,7 +93,7 @@ const router = createRouter({
 			name: RouteNames.ExcursionTypes,
 			component: () => import('@/pages/excursionTypes'),
 			meta: {
-				title: 'Витрина главной — типы экскурсий'
+				title: 'Типы экскурсий'
 			}
 		},
 		{
@@ -112,6 +112,14 @@ const router = createRouter({
 			meta: {
 				title: 'Редактировать тип экскурсии',
 				backTo: RouteNames.ExcursionTypes
+			}
+		},
+		{
+			path: '/content/home',
+			name: RouteNames.ContentHome,
+			component: () => import('@/pages/contentHome'),
+			meta: {
+				title: 'Главная — витрина экскурсий'
 			}
 		}
 	]

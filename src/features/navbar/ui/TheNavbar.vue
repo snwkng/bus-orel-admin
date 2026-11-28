@@ -7,7 +7,8 @@ import {
 	BusIcon,
 	ContentIcon,
 	HomeIcon,
-	ArrowDown
+	ArrowDown,
+	DictionaryIcon
 } from '@/shared/ui/icons';
 import { RouteNames } from '@/app/router/RouteNames.enum';
 import { useExpanded } from '@/shared/lib/useExpanded';
@@ -48,11 +49,22 @@ const routes = ref<NavItem[]>([
 		iconComponent: markRaw(BusIcon)
 	},
 	{
+		title: 'Справочники',
+		iconComponent: markRaw(DictionaryIcon),
+		children: [
+			{
+				name: RouteNames.ExcursionTypes,
+				title: 'Типы экскурсий',
+				iconComponent: markRaw(ExcursionIcon)
+			}
+		]
+	},
+	{
 		title: 'Управление контентом',
 		iconComponent: markRaw(ContentIcon),
 		children: [
 			{
-				name: RouteNames.ExcursionTypes,
+				name: RouteNames.ContentHome,
 				title: 'Главная',
 				iconComponent: markRaw(HomeIcon)
 			}
@@ -131,7 +143,7 @@ const toggleGroup = (group: NavGroup) => {
 							class="shrink-0"
 						/>
 						<span
-							class="text-nowrap transition-all"
+							class="min-w-0 flex-1 truncate text-left transition-all"
 							:class="{ hidden: !isExpanded }"
 							>{{ value.title }}</span
 						>
@@ -162,7 +174,7 @@ const toggleGroup = (group: NavGroup) => {
 							class="shrink-0"
 						/>
 						<span
-							class="text-nowrap transition-all"
+							class="min-w-0 flex-1 truncate text-left transition-all"
 							:class="{ hidden: !isExpanded }"
 							>{{ value.title }}</span
 						>
@@ -188,7 +200,7 @@ const toggleGroup = (group: NavGroup) => {
 								:height="18"
 								class="shrink-0"
 							/>
-							<span class="text-nowrap transition-all">{{ child.title }}</span>
+							<span class="min-w-0 flex-1 truncate text-left transition-all">{{ child.title }}</span>
 						</RouterLink>
 					</div>
 				</template>
