@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/icons';
 import { RouteNames } from '@/app/router/RouteNames.enum';
 import { useExpanded } from '@/shared/lib/useExpanded';
-import logoBlack from '@/app/assets/icons/logo_black.svg';
+import BaseLogo from '@/shared/ui/BaseLogo.vue';
 
 const { isExpanded, changeExpanded } = useExpanded();
 
@@ -106,14 +106,10 @@ const toggleGroup = (group: NavGroup) => {
 	>
 		<div class="flex items-center justify-center border-b border-slate-100">
 			<RouterLink
-				class="header-height flex flex-row items-center justify-center"
+				class="header-height group flex flex-row items-center justify-center"
 				to="/"
 			>
-				<img
-					class="h-8 w-auto max-w-full object-contain px-1 dark:invert"
-					:src="logoBlack"
-					alt="logo"
-				/>
+				<BaseLogo :with-wordmark="isExpanded" />
 			</RouterLink>
 		</div>
 		<div class="relative h-full">
