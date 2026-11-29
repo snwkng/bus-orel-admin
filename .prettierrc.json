@@ -4,5 +4,6 @@
   "useTabs": true,
   "trailingComma": "none",
   "singleQuote": true,
+  "endOfLine": "crlf",
   "plugins": ["prettier-plugin-tailwindcss"]
 }

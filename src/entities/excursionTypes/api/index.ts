@@ -12,12 +12,9 @@ export const excursionTypesApi = {
 	getExcursionTypes: async (
 		params?: Record<string, string | number | boolean>
 	): Promise<ApiResponse<IAdminExcursionType[]>> => {
-		return await api.get<IAdminExcursionType[]>(
-			'/api/admin/excursion-types',
-			{
-				params
-			}
-		);
+		return await api.get<IAdminExcursionType[]>('/api/admin/excursion-types', {
+			params
+		});
 	},
 
 	getExcursionType: async (id: string): Promise<IExcursionType> => {

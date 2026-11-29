@@ -10,10 +10,12 @@ import type { IPagination } from '@/shared/config/interfaces/pagination.interfac
 
 export const useExcursionTypesStore = defineStore('useExcursionTypesStore', {
 	state: () =>
-		<{
-			excursionTypes: IAdminExcursionType[];
-			pagination: null | IPagination;
-		}>{
+		<
+			{
+				excursionTypes: IAdminExcursionType[];
+				pagination: null | IPagination;
+			}
+		>{
 			excursionTypes: [],
 			pagination: null
 		},
